@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>شريك حفظ القرآن</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>شريك حفظ القرآن</title>
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts - خطوط عصرية -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <!-- ربط ملف CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ========== شاشة تسجيل الدخول – نشطة افتراضياً ========== -->
+    <div id="login-screen" class="screen active">
+        <div class="container-login">
+            <div class="logo-area">
+                <i class="fas fa-book-quran logo-icon"></i>
+                <h1>شريك حفظ القرآن</h1>
+                <p class="subtitle">تطبيق يعينك على حفظ كتاب الله</p>
+                <div class="creator-badge">آمنة سلام الشكري</div>
+            </div>
+
+            <!-- نموذج تسجيل الدخول -->
+            <div id="login-form-container" class="form-container">
+                <div class="input-field">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="username" placeholder="اسم المستخدم">
+                </div>
+                <div class="input-field">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" placeholder="كلمة المرور">
+                </div>
+                <div class="form-options">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="remember">
+                        <span class="checkmark"></span>
+                        تذكرني
+                    </label>
+                    <a href="#" id="forgot-password">نسيت كلمة المرور؟</a>
+                </div>
+                <button id="login-btn" class="btn-primary"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</button>
+                <div class="register-link">
+                    ليس لديك حساب؟ <a href="#" id="show-register">أنشئ حساباً جديداً</a>
+                </div>
+            </div>
+
+            <!-- نموذج إنشاء حساب (مخفي) -->
+            <div id="register-form-container" class="form-container" style="display: none;">
+                <div class="input-field">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="reg-username" placeholder="اختر اسم مستخدم">
+                </div>
+                <div class="input-field">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="reg-password" placeholder="كلمة المرور">
+                </div>
+                <div class="input-field">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="reg-confirm" placeholder="تأكيد كلمة المرور">
+                </div>
+                <button id="register-btn" class="btn-primary"><i class="fas fa-user-plus"></i> إنشاء حساب</button>
+                <div class="register-link">
+                    لديك حساب بالفعل؟ <a href="#" id="show-login">تسجيل الدخول</a>
+                </div>
+            </div>
+
+            <div class="footer-copyright">
+                <p>جميع الحقوق محفوظة &copy; 2026 آمنة سلام الشكري</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== شاشة التطبيق الرئيسية – مخفية تماماً حتى تسجيل الدخول ========== -->
+    <div id="app-screen" class="screen" style="display: none;">
+        <!-- الشريط العلوي -->
+        <header class="app-bar">
+            <button id="menu-toggle" class="icon-btn"><i class="fas fa-bars"></i></button>
+            <h2 class="app-title">المجموعات</h2>
+            <div class="app-actions">
+                <button id="notifications-btn" class="icon-btn"><i class="fas fa-bell"></i><span class="badge">0</span></button>
+                <div class="user-avatar"><i class="fas fa-user-circle"></i></div>
+            </div>
+        </header>
+
+        <!-- طبقة التعتيم + القائمة الجانبية -->
+        <div class="overlay" id="sidebar-overlay"></div>
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile">
+                    <div class="avatar-large"><i class="fas fa-user-circle"></i></div>
+                    <h3 id="sidebar-username">المستخدم</h3>
+                    <span class="user-level">مبتدئ</span>
+                </div>
+                <button id="close-sidebar" class="icon-btn close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="groups"><i class="fas fa-users"></i> مجموعات التواصل</a>
+                <a href="#" class="nav-item" data-page="quran-audio"><i class="fas fa-music"></i> الاستماع للقرآن</a>
+                <a href="#" class="nav-item" data-page="quran-pages"><i class="fas fa-book-open"></i> القرآن بصفحات</a>
+                <a href="#" class="nav-item" data-page="test-memorization"><i class="fas fa-graduation-cap"></i> اختبار الحفظ</a>
+                <a href="#" class="nav-item" data-page="ai-assistant"><i class="fas fa-robot"></i> المساعد الذكي</a>
+                <a href="#" class="nav-item" data-page="settings"><i class="fas fa-cog"></i> الإعدادات</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="copyright">صنع من قبل آمنة سلام الشكري © 2026</div>
+                <button id="logout-btn" class="btn-logout"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+            </div>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="content">
+            <!-- صفحة مجموعات التواصل -->
+            <section id="groups-page" class="page active">
+                <div class="page-header">
+                    <h3>مجموعات التواصل</h3>
+                    <p>تواصل مع الحفاظ وشارك النقاشات</p>
+                </div>
+                <div id="groups-container" class="groups-grid"></div>
+                <div id="joined-groups-container" class="joined-groups">
+                    <h4>مجموعاتك</h4>
+                    <div id="groups-list" class="groups-list"></div>
+                </div>
+            </section>
+
+            <!-- صفحة الاستماع للقرآن -->
+            <section id="quran-audio-page" class="page">
+                <div class="page-header">
+                    <h3>الاستماع للقرآن</h3>
+                    <p>أشهر القراء برواية حفص عن عاصم</p>
+                </div>
+                <div class="reciters-grid">
+                    <div class="reciter-card">
+                        <div class="reciter-avatar" style="background:#0b4f3a;">م</div>
+                        <h4>محمود الحصري</h4>
+                        <span class="riwaya">حفص عن عاصم</span>
+                        <div class="audio-player-wrapper">
+                            <button class="btn-play" data-src="https://download.quranicaudio.com/quran/mahmood_khaleel_al-husaree/001.mp3"><i class="fas fa-play"></i></button>
+                            <span class="surah-name">الفاتحة</span>
+                            <audio class="audio-instance" preload="none"></audio>
+                        </div>
+                    </div>
+                    <div class="reciter-card">
+                        <div class="reciter-avatar" style="background:#8b5a2b;">م</div>
+                        <h4>محمد المنشاوي</h4>
+                        <span class="riwaya">حفص عن عاصم</span>
+                        <div class="audio-player-wrapper">
+                            <button class="btn-play" data-src="https://download.quranicaudio.com/quran/minshawy_murattal/001.mp3"><i class="fas fa-play"></i></button>
+                            <span class="surah-name">الفاتحة</span>
+                            <audio class="audio-instance" preload="none"></audio>
+                        </div>
+                    </div>
+                    <div class="reciter-card">
+                        <div class="reciter-avatar" style="background:#1d5a5a;">ع</div>
+                        <h4>عبد الباسط</h4>
+                        <span class="riwaya">حفص عن عاصم</span>
+                        <div class="audio-player-wrapper">
+                            <button class="btn-play" data-src="https://download.quranicaudio.com/quran/abdul_basit_murattal/001.mp3"><i class="fas fa-play"></i></button>
+                            <span class="surah-name">الفاتحة</span>
+                            <audio class="audio-instance" preload="none"></audio>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- صفحة القرآن بصفحات -->
+            <section id="quran-pages-page" class="page">
+                <div class="page-header">
+                    <h3>القرآن الكريم</h3>
+                    <p>تصفح المصحف صفحة صفحة</p>
+                </div>
+                <div class="page-navigation">
+                    <button id="prev-page" class="nav-btn"><i class="fas fa-chevron-right"></i> السابقة</button>
+                    <span id="current-page" class="current-page-num">1</span> / 604
+                    <button id="next-page" class="nav-btn">التالية <i class="fas fa-chevron-left"></i></button>
+                </div>
+                <div class="page-jump">
+                    <input type="number" id="jump-to-page" placeholder="رقم الصفحة" min="1" max="604">
+                    <button id="jump-btn" class="btn-primary-small">انتقل</button>
+                </div>
+                <div id="page-loading" class="loading-spinner" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>تحميل الصفحة...</p>
+                </div>
+                <div id="quran-page-container" class="quran-page-card" style="display: none;">
+                    <div class="page-number-header" id="page-number">الصفحة 1</div>
+                    <div id="quran-text" class="quran-text"></div>
+                    <div class="page-footer" id="page-number-end">الجزء 1 - الحزب 1</div>
+                </div>
+            </section>
+
+            <!-- صفحة اختبار الحفظ – تعتمد كلياً على النطق -->
+            <section id="test-memorization-page" class="page">
+                <div class="page-header">
+                    <h3>اختبار الحفظ</h3>
+                    <p>اقرأ بصوتك – الكلمة تظهر بعد نطقها</p>
+                </div>
+                <div class="test-panel">
+                    <div class="test-controls">
+                        <div class="control-group">
+                            <label>رقم الصفحة</label>
+                            <div class="input-group-row">
+                                <input type="number" id="page-input-test" min="1" max="604" value="1">
+                                <button id="load-page-btn" class="btn-primary">تحميل</button>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label>دقة التصحيح</label>
+                            <select id="correction-mode">
+                                <option value="strict">دقيق (80%)</option>
+                                <option value="moderate" selected>متوسط (50%) – للترتيل</option>
+                                <option value="lenient">متساهل (35%)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <button id="request-mic-btn" class="btn-mic"><i class="fas fa-microphone"></i> تفعيل الميكروفون</button>
+                        </div>
+                    </div>
+
+                    <div class="test-area">
+                        <div class="test-status-bar">
+                            <div class="status-indicator">
+                                <span id="test-status">⚪ جاهز</span>
+                                <span id="listening-indicator" class="listening-badge" style="display: none;">
+                                    <i class="fas fa-microphone"></i> يستمع...
+                                </span>
+                            </div>
+                            <div class="progress-indicator">
+                                <div class="progress-track"><div id="overall-progress" class="progress-fill"></div></div>
+                                <span id="progress-text">0%</span>
+                            </div>
+                        </div>
+
+                        <div class="test-page-box">
+                            <div class="test-page-info">
+                                <span id="test-page-number">الصفحة 1</span>
+                                <span id="test-juz-info">الجزء 1 - الحزب 1</span>
+                            </div>
+                            <div id="test-text-container" class="test-text"></div>
+                        </div>
+
+                        <div class="current-word-panel">
+                            <div class="current-word-box">
+                                <h4><i class="fas fa-book-open"></i> الكلمة الحالية</h4>
+                                <div id="current-word-display" class="current-word">---</div>
+                            </div>
+                            <div class="accuracy-box">
+                                <span>دقة النطق</span>
+                                <span id="current-accuracy" class="accuracy-value">0%</span>
+                            </div>
+                        </div>
+
+                        <div id="ai-feedback-box" class="feedback-box"></div>
+                    </div>
+
+                    <div class="test-actions">
+                        <button id="start-test-btn" class="btn-primary" disabled><i class="fas fa-play"></i> بدء الاختبار</button>
+                        <button id="pause-test-btn" class="btn-secondary" disabled><i class="fas fa-pause"></i> إيقاف مؤقت</button>
+                        <button id="stop-test-btn" class="btn-secondary" disabled><i class="fas fa-stop"></i> إيقاف</button>
+                        <button id="reset-test-btn" class="btn-secondary"><i class="fas fa-redo-alt"></i> إعادة تعيين</button>
+                    </div>
+
+                    <div id="test-stats" class="stats-card" style="display: none;">
+                        <h4><i class="fas fa-chart-pie"></i> إحصائيات الاختبار</h4>
+                        <div class="stats-grid">
+                            <div class="stat-item"><span>الدقة</span><strong id="accuracy-stat">0%</strong></div>
+                            <div class="stat-item"><span>صحيحة</span><strong id="correct-words">0/0</strong></div>
+                            <div class="stat-item"><span>خاطئة</span><strong id="incorrect-words">0</strong></div>
+                            <div class="stat-item"><span>الوقت</span><strong id="time-elapsed">00:00</strong></div>
+                            <div class="stat-item"><span>سرعة</span><strong id="reading-speed">0 ك/د</strong></div>
+                            <div class="stat-item"><span>المستوى</span><strong id="performance-level">مبتدئ</strong></div>
+                        </div>
+                        <div id="detailed-feedback" class="feedback-detail"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- صفحة المساعد الذكي -->
+            <section id="ai-assistant-page" class="page">
+                <div class="page-header">
+                    <h3>المساعد الذكي</h3>
+                    <p>اسأل ونحن نوجهك</p>
+                </div>
+                <div class="chat-container">
+                    <div id="ai-messages" class="chat-messages">
+                        <div class="message assistant">
+                            <div class="bubble">مرحباً! كيف يمكنني مساعدتك في حفظ القرآن اليوم؟</div>
+                            <span class="time">الآن</span>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="ai-input" placeholder="اكتب سؤالك...">
+                        <button id="ai-send-btn" class="btn-send"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- صفحة الإعدادات -->
+            <section id="settings-page" class="page">
+                <div class="page-header">
+                    <h3>الإعدادات</h3>
+                    <p>خصص التطبيق كما تحب</p>
+                </div>
+                <div class="settings-container">
+                    <div class="settings-group">
+                        <h4><i class="fas fa-user-circle"></i> الحساب</h4>
+                        <div class="setting-item">
+                            <span>تغيير الاسم</span>
+                            <button id="change-name-btn" class="btn-change">تغيير</button>
+                        </div>
+                        <div class="setting-item">
+                            <span>الإشعارات</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="notifications-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-group">
+                        <h4><i class="fas fa-microphone-alt"></i> الميكروفون</h4>
+                        <div class="setting-item">
+                            <span>حساسية الميكروفون</span>
+                            <input type="range" id="microphone-sensitivity" min="1" max="10" value="5">
+                        </div>
+                    </div>
+                    <div class="settings-group">
+                        <h4><i class="fas fa-info-circle"></i> معلومات</h4>
+                        <div class="setting-item">
+                            <span>الإصدار</span>
+                            <span class="value">4.0</span>
+                        </div>
+                        <div class="setting-item">
+                            <span>المطور</span>
+                            <span class="value">آمنة سلام الشكري</span>
+                        </div>
+                        <div class="setting-item">
+                            <span>الدعم</span>
+                            <button id="contact-btn" class="btn-contact">تواصل</button>
+                        </div>
+                    </div>
+                    <div class="copyright-wide">
+                        <p>جميع الحقوق محفوظة © 2026 آمنة سلام الشكري</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- تذييل ثابت (يظهر في جميع الصفحات) -->
+        <footer class="app-footer">
+            <p>شريك حفظ القرآن – آمنة سلام الشكري © 2026</p>
+        </footer>
+    </div>
+
+    <!-- نافذة الدردشة الجماعية -->
+    <div id="chat-modal" class="modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="chat-group-title">المجموعة</h3>
+                <span id="chat-online-count">0 متصل</span>
+                <button id="close-chat" class="close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <div class="chat-footer">
+                <input type="text" id="chat-input" placeholder="اكتب رسالة...">
+                <button id="chat-send" class="btn-send"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- حاوية الإشعارات -->
+    <div id="notification-area" class="notification-area"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
